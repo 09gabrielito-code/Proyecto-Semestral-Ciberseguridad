@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal SOC - Dashboard</title>
+    <style>
+        /* Estilos del Dashboard */
+        :root {
+            --bg: #0f172a; --card: #1e293b; --primary: #3b82f6;
+            --success: #10b981; --danger: #ef4444; --text: #f8fafc; --text-muted: #94a3b8;
+        }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: var(--text); }
+        /* Barra de navegación superior */
+        .navbar {
+            background-color: var(--card); padding: 15px 30px; display: flex;
+            justify-content: space-between; align-items: center; border-bottom: 1px solid #334155;
+        }
+        .navbar h1 { margin: 0; font-size: 20px; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        /* Etiqueta que muestra el rol del usuario */
+        .role-badge {
+            background-color: var(--primary); padding: 5px 10px; border-radius: 5px;
+            font-size: 12px; font-weight: bold;
+        }
+        .btn-logout { color: var(--danger); text-decoration: none; font-weight: bold; }
+        .container { padding: 40px; max-width: 1000px; margin: 0 auto; }
+        .welcome-card {
+            background-color: var(--card); padding: 30px; border-radius: 10px;
+            margin-bottom: 30px; border-left: 5px solid var(--success);
+        }
+        /* Cuadrícula para las tarjetas de opciones */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .card {
+            background-color: var(--card); padding: 20px; border-radius: 10px; text-align: center;
+            border: 1px solid #334155;
+        }
+        .card h3 { margin-top: 0; color: var(--primary); }
+        .card p { color: var(--text-muted); font-size: 14px; }
+        .btn-action {
+            display: inline-block; margin-top: 15px; padding: 8px 16px; background-color: #334155;
+            color: white; text-decoration: none; border-radius: 5px; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="navbar">
+        <h1>🛡️ Portal SOC</h1>
+        <div class="user-info">
+            <!-- Inyectamos el nombre del usuario que viene del token de Keycloak -->
+            <span>Bienvenido, <strong>{{ usuario.name }}</strong></span>
+            <!-- Inyectamos el rol principal (ej. ROL_ANALISTA) -->
+            <span class="role-badge">{{ rol }}</span>
+            <!-- Enlace para cerrar sesión -->
+            <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- TARJETA DE BIENVENIDA -->
+        <div class="welcome-card">
+            <h2>Panel de Control</h2>
+            <p>Has ingresado de forma segura mediante OpenID Connect.</p>
+            
+            <!-- LÓGICA DE VISUALIZACIÓN (Jinja2) -->
+            <!-- Si la variable 'acceso' (que calculamos en Python) indica que es auditor, mostramos una advertencia -->
+            {% if acceso == "Acceso de Auditor (solo lectura)" %}
+                <p style="color: var(--danger);"><strong>⚠️ Modo Auditor: No tienes permisos para modificar casos.</strong></p>
+            {% endif %}
+        </div>
+
+        <div class="grid">
+            <!-- TARJETA 1: CASOS -->
+            <div class="card">
+                <h3>📋 Casos Activos</h3>
+                <p>Gestiona los incidentes de seguridad reportados.</p>
+                <a href="/api/casos" class="btn-action">Ver Casos (API)</a>
+            </div>
+            
+            <!-- TARJETA 2: USUARIOS (Protegida por Rol) -->
+            <div class="card">
+                <h3>👥 Usuarios</h3>
+                <p>Administración de cuentas del directorio.</p>
+                <!-- VERIFICACIÓN DE ROL EN EL FRONTEND: 
+                     Si el token contiene 'ROL_ADMIN', mostramos el botón. 
+                     Si no, mostramos un mensaje de que no tiene permiso. -->
+                {% if 'ROL_ADMIN' in roles %}
+                    <a href="#" class="btn-action">Gestionar Usuarios</a>
+                {% else %}
+                    <p style="color: var(--danger); font-size: 12px;">(Requiere ROL_ADMIN)</p>
+                {% endif %}
+            </div>
+
+            <!-- TARJETA 3: AUDITORÍA -->
+            <div class="card">
+                <h3>📊 Auditoría</h3>
+                <p>Registro de acciones del sistema.</p>
+                <a href="#" class="btn-action">Ver Logs</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

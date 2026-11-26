@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "titulo": "Intento de fuerza bruta en SSH",
+        "descripcion": "Múltiples intentos fallidos de login desde la IP 192.168.1.50.",
+        "creador": "gabriel.chifundo",
+        "estado": "Abierto",
+        "severidad": "Alta"
+    },
+    {
+        "id": 2,
+        "titulo": "Phishing dirigido a RRHH",
+        "descripcion": "Correo falso suplantando al banco pidiendo credenciales.",
+        "creador": "usuario.p",
+        "estado": "En Investigación",
+        "severidad": "Media"
+    },
+    {
+        "id": 3,
+        "titulo": "Malware detectado en endpoint",
+        "descripcion": "El antivirus bloqueó un troyano en la PC de contabilidad.",
+        "creador": "gabriel.chifundo",
+        "estado": "Cerrado",
+        "severidad": "Crítica"
+    }
+]
